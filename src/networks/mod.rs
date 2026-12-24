@@ -219,12 +219,17 @@ mod tests {
             data: vec![-1.0, 2.0],
         };
         assert_eq!(net.run(input(), 1, None).unwrap().data, [0.0, 2.0]);
-        assert!(net.run(input(), 1, Some(Instant::now())).is_err());
+        assert!(net.run(input(), 1, Some(past())).is_err());
+    }
+
+    /// Some clocks do not move between two readings.
+    fn past() -> Instant {
+        Instant::now() - std::time::Duration::from_millis(1)
     }
 
     #[test]
     fn parallel_results_keep_their_order() {
         assert_eq!(in_parallel(9, 4, |i| Ok(i * 2)).unwrap()[8], 16);
-        assert!(in_parallel(9, 4, |i| check_time((i == 5).then(Instant::now))).is_err());
+        assert!(in_parallel(9, 4, |i| check_time((i == 5).then(past))).is_err());
     }
 }
