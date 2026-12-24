@@ -9,7 +9,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Linux-amd64%20%7C%20arm64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624" alt="Linux" />
   <img src="https://img.shields.io/badge/macOS-arm64%20%7C%20amd64-1e1e2e?style=flat-square&logo=apple&logoColor=white" alt="macOS" />
-  <img src="https://img.shields.io/badge/Windows-amd64-1e1e2e?style=flat-square&logoColor=0078D6" alt="Windows" />
   <img src="https://img.shields.io/badge/Containers-No_sudo_%7C_Zero_Ports-1e1e2e?style=flat-square&logo=docker&logoColor=2496ED" alt="No sudo containers" />
 </p>
 
@@ -93,11 +92,10 @@ The Linux programs need nothing from the system, so the same file works in Debia
 | Linux ARM64 | `charify-linux-arm64` | `charify-lite-linux-arm64` |
 | macOS Apple Silicon | `charify-darwin-arm64` | `charify-lite-darwin-arm64` |
 | macOS Intel | `charify-darwin-amd64` | `charify-lite-darwin-amd64` |
-| Windows x86_64 | `charify-windows-amd64.exe` | `charify-lite-windows-amd64.exe` |
 
-On Windows, or without the installer, download a file from the [releases](https://github.com/Irithell/charify/releases),
-name it `charify` (`charify.exe` on Windows), and put it in a folder of your `PATH`. On Linux and macOS, also run
-`chmod +x` on it. For the networks, extract `charify-networks.tar.gz` in the `networks.dir` that `charify doctor` shows.
+There is no program for Windows. Without the installer, download a file from the
+[releases](https://github.com/Irithell/charify/releases), name it `charify`, run `chmod +x` on it, and put it in a folder
+of your `PATH`. For the networks, extract `charify-networks.tar.gz` in the `networks.dir` that `charify doctor` shows.
 
 ### Verify a download
 
