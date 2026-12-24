@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, name: linux-amd64 }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, name: linux-arm64 }
+          - { os: macos-latest, target: aarch64-apple-darwin, name: darwin-arm64 }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, name: darwin-amd64 }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-amd64, exe: .exe }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        run: |
+          if ! command -v rustup >/dev/null; then
+            curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target ${{ matrix.target }}
+          rustup default stable
+
+      - name: Set up musl
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Link the C runtime into the program
+        if: runner.os == 'Windows'
+        run: echo "RUSTFLAGS=-C target-feature=+crt-static" >> "$GITHUB_ENV"
+
+      - name: Set release metadata
+        if: github.ref_type == 'tag'
+        run: |
+          echo "CHARIFY_VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+          echo "CHARIFY_COMMIT=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "CHARIFY_BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Check formatting and lints
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --release --all-targets --target ${{ matrix.target }} -- -D warnings
+
+      - name: Check install.sh
+        if: matrix.name == 'linux-amd64'
+        run: shellcheck install.sh
+
+      - name: Run tests
+        run: cargo test --locked --release --target ${{ matrix.target }}
+
+      - name: Build and try both programs
+        run: |
+          mkdir dist
+          out="target/${{ matrix.target }}/release/charify${{ matrix.exe }}"
+          cargo build --locked --release --no-default-features --target ${{ matrix.target }}
+          cp "$out" "dist/charify-lite-${{ matrix.name }}${{ matrix.exe }}"
+          cargo build --locked --release --target ${{ matrix.target }}
+          cp "$out" "dist/charify-${{ matrix.name }}${{ matrix.exe }}"
+          for program in dist/*; do
+            "$program" version
+            "$program" convert --format cells assets/preview.webp > /dev/null
+            "$program" preview --all --cols 20 > /dev/null
+            "$program" convert --cols 40 --out "$RUNNER_TEMP/$(basename "$program").webp" assets/preview.webp
+          done
+          "dist/charify-${{ matrix.name }}${{ matrix.exe }}" convert --crop subject --algo teed assets/preview.webp > /dev/null
+          "dist/charify-${{ matrix.name }}${{ matrix.exe }}" convert --algo deepaa assets/preview.webp > /dev/null
+
+      - name: Keep the programs
+        uses: actions/upload-artifact@v4
+        with:
+          name: charify-${{ matrix.name }}
+          path: dist/

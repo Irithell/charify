@@ -1,0 +1,28 @@
+[package]
+name = "charify"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Image & GIF to Braille, Block, and ASCII Art"
+license = "MIT"
+repository = "https://github.com/Irithell/charify"
+publish = false
+
+[features]
+default = ["networks"]
+# puts the weights of the three neural networks, 8.6 MB, inside the program; without it, they are read from a folder
+networks = []
+
+[dependencies]
+ab_glyph = "0.2"
+clap = { version = "4.6", features = ["derive", "env"] }
+crossterm = "0.29.0"
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = { version = "3.7", default-features = false }
+
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3"
