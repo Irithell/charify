@@ -1,4 +1,6 @@
-<h1 align="center">charify</h1>
+<h1 align="center">
+  <img src="assets/logo/charify-logo.png" alt="charify" width="360">
+</h1>
 
 <p align="center">
   <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-1.88+-DEA584?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 1.88+" /></a>
@@ -16,21 +18,31 @@
   <b>Image & GIF to Braille, Block, and ASCII Art, as text, HTML, PNG, GIF, or WebP.</b>
 </p>
 
-A command, a stdio worker, and a Rust library whose drawings stay readable in about 30 columns.
+`charify` draws images and animations with characters, as a command, a stdio worker, or a Rust library. The drawings stay readable in about 30 columns.
 
-- [Overview](#overview)
-- [Concepts](#concepts)
-- [Quick start](#quick-start)
-- [Install](#install)
-- [Usage](#usage): [configuration](#configuration), [convert](#convert), [show](#show), [preview](#preview), [worker](#worker),
-  [saved drawings](#saved-drawings), [fonts](#fonts), [other commands](#other-commands)
-- [Drawing options](#drawing-options)
-- [Reading the results](#reading-the-results)
-- [Output reference](#output-reference)
-- [Error codes](#error-codes)
-- [Library](#library)
-- [Contributing](#contributing)
-- [License](#license)
+---
+
+## Table of Contents
+
+<div align="center">
+
+[![Overview](https://img.shields.io/badge/Overview-1e1e2e?style=for-the-badge&labelColor=89b4fa&color=181825)](#overview)
+[![Concepts](https://img.shields.io/badge/Concepts-1e1e2e?style=for-the-badge&labelColor=b4befe&color=181825)](#concepts)
+[![Quick Start](https://img.shields.io/badge/Quick_Start-1e1e2e?style=for-the-badge&labelColor=cba6f7&color=181825)](#quick-start)
+[![Install](https://img.shields.io/badge/Install-1e1e2e?style=for-the-badge&labelColor=a6e3a1&color=181825)](#install)
+[![Usage](https://img.shields.io/badge/Usage-1e1e2e?style=for-the-badge&labelColor=f9e2af&color=181825)](#usage)
+[![Drawing Options](https://img.shields.io/badge/Drawing_Options-1e1e2e?style=for-the-badge&labelColor=fab387&color=181825)](#drawing-options)
+[![Reading the Results](https://img.shields.io/badge/Reading_the_Results-1e1e2e?style=for-the-badge&labelColor=eba0ac&color=181825)](#reading-the-results)
+[![Output Reference](https://img.shields.io/badge/Output_Reference-1e1e2e?style=for-the-badge&labelColor=f38ba8&color=181825)](#output-reference)
+[![Error Codes](https://img.shields.io/badge/Error_Codes-1e1e2e?style=for-the-badge&labelColor=f5c2e7&color=181825)](#error-codes)
+[![Library](https://img.shields.io/badge/Library-1e1e2e?style=for-the-badge&labelColor=89dceb&color=181825)](#library)
+[![Documentation](https://img.shields.io/badge/Documentation-1e1e2e?style=for-the-badge&labelColor=74c7ec&color=181825)](#documentation)
+[![Contributing](https://img.shields.io/badge/Contributing-1e1e2e?style=for-the-badge&labelColor=94e2d5&color=181825)](#contributing)
+[![License](https://img.shields.io/badge/License-1e1e2e?style=for-the-badge&labelColor=cdd6f4&color=181825)](#license)
+
+</div>
+
+---
 
 ## Overview
 
@@ -57,7 +69,7 @@ Typical uses:
 | Frame | One image of an animation. A still image has a single frame. |
 | Background | What the drawing will appear on. Dark by default; the wrong choice gives a negative. |
 
-## Quick start
+## Quick Start
 
 Linux and macOS:
 
@@ -69,7 +81,11 @@ charify convert ./photo.png
 
 `show` draws in the terminal. `convert` prints JSON; read `data.frames[0].text`.
 
+---
+
 ## Install
+
+### Installer Script
 
 The installer detects your system and architecture, verifies the SHA-256 checksum, and installs `charify` into
 `$PREFIX/bin`, `/usr/local/bin`, or `~/.local/bin`, the first one that you can write to. `CHARIFY_INSTALL_DIR` chooses
@@ -84,20 +100,24 @@ curl -fsSL https://github.com/Irithell/charify/releases/latest/download/install.
 - `--lite` installs a program of less than half the size, without them. Everything else is the same.
 - `--networks` installs only the networks, for a `lite` program of the same release that is already there.
 
+### Release Files
+
 The Linux programs need nothing from the system, so the same file works in Debian, Alpine, and minimal containers.
 
-| System | With the networks | Without them |
+| Platform | With the networks | Without them |
 | :--- | :--- | :--- |
-| Linux x86_64 | `charify-linux-amd64` | `charify-lite-linux-amd64` |
-| Linux ARM64 | `charify-linux-arm64` | `charify-lite-linux-arm64` |
-| macOS Apple Silicon | `charify-darwin-arm64` | `charify-lite-darwin-arm64` |
-| macOS Intel | `charify-darwin-amd64` | `charify-lite-darwin-amd64` |
+| ![Linux amd64](https://img.shields.io/badge/Linux-amd64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624) | `charify-linux-amd64` | `charify-lite-linux-amd64` |
+| ![Linux arm64](https://img.shields.io/badge/Linux-arm64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624) | `charify-linux-arm64` | `charify-lite-linux-arm64` |
+| ![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple_Silicon-000000?style=flat-square&logo=apple&logoColor=white) | `charify-darwin-arm64` | `charify-lite-darwin-arm64` |
+| ![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=flat-square&logo=apple&logoColor=white) | `charify-darwin-amd64` | `charify-lite-darwin-amd64` |
 
-There is no program for Windows. Without the installer, download a file from the
+> **Windows:** there is no release file for it.
+
+Without the installer, download a file from the
 [releases](https://github.com/Irithell/charify/releases), name it `charify`, run `chmod +x` on it, and put it in a folder
 of your `PATH`. For the networks, extract `charify-networks.tar.gz` in the `networks.dir` that `charify doctor` shows.
 
-### Verify a download
+### Verify a Download
 
 Each file carries a build provenance attestation: a signed record that it was built by the release workflow of this
 repository. Check it with the [GitHub CLI](https://cli.github.com/), or compare it with `checksums.sha256`:
@@ -117,19 +137,28 @@ cargo build --release --no-default-features
 
 The second one leaves the networks out. A local build has `dev` as its version.
 
-### Small containers
+### Small Containers
 
 The Linux programs keep memory for the next image. To make a worker return it, at the cost of speed, set these variables
-before starting it: `MIMALLOC_ARENA_EAGER_COMMIT=0`, `MIMALLOC_PURGE_DELAY=0`, and `MIMALLOC_ALLOW_THP=0`. A lower
-`--concurrency` also saves memory.
+before starting it. A lower `--concurrency` also saves memory.
+
+| Variable | Value |
+| :--- | :--- |
+| `MIMALLOC_ARENA_EAGER_COMMIT` | `0` |
+| `MIMALLOC_PURGE_DELAY` | `0` |
+| `MIMALLOC_ALLOW_THP` | `0` |
+
+---
 
 ## Usage
+
+### Synopsis
 
 ```text
 charify convert  [flags] <file | dir | ->...
 charify show     [flags] <file | ->
 charify show     --test
-charify preview  [flags] <method>
+charify preview  [flags] <method... | --all>
 charify font     install|path|remove
 charify font     export <dir>
 charify methods  [name]
@@ -143,6 +172,20 @@ charify help
 
 `charify <command> -h` lists the flags of a command. Common flags can also go before the command:
 `charify --pretty convert ./photo.png` is the same as `charify convert --pretty ./photo.png`.
+
+### Shell Completions
+
+`charify completions` prints a completion script for commands, flags, methods, and file paths. Flags are read from
+`charify <command> -h` while you type, so they always match the installed version.
+
+```bash
+# bash (~/.bashrc)
+source <(charify completions bash)
+# zsh (~/.zshrc, after compinit)
+source <(charify completions zsh)
+# fish
+charify completions fish > ~/.config/fish/completions/charify.fish
+```
 
 ### Configuration
 
@@ -158,6 +201,7 @@ and the other way around, so `--cols 60` is never squeezed by the `rows` of a fi
 
 ```bash
 charify convert --config '{"cols":60,"algo":"xdog","width":800,"params":{"xdog":{"strength":12}}}' --out inline.png ./photo.png
+charify config
 charify config --algo xdog --cols 60 --set xdog.strength=12 --out ./charify.json
 charify convert --config ./charify.json --rows 20 --out from-file.webp ./photo.png
 ```
@@ -204,7 +248,7 @@ An empty variable counts as not set; an invalid one is an error.
 | `--max-bytes` | `CHARIFY_MAX_INPUT_BYTES` | 26214400 | Size of the input |
 | `--max-pixels` | `CHARIFY_MAX_PIXELS` | 40000000 | Pixels in each frame, both read and written |
 | `--max-frames` | `CHARIFY_MAX_FRAMES` | 1000 | Frames read from an animation; the rest is cut with a warning |
-| `--timeout-ms` | `CHARIFY_PROCESS_TIMEOUT_MS` | 15000 | Time for each image in `convert` and `worker`, checked between frames and inside the neural networks. In [`show`](#show) the flag is another one: how long an animation plays, without the variable |
+| `--timeout-ms` | `CHARIFY_PROCESS_TIMEOUT_MS` | 15000 | Time for each image in `convert` and `worker`, checked between frames and inside the neural networks. In [`show`](#draw-in-the-terminal) the flag is another one: how long an animation plays, without the variable |
 | `--no-timeout` | — | `false` | Never stop an image for taking too long, whatever `--timeout-ms` says |
 | `--shutdown-timeout-ms` | `CHARIFY_SHUTDOWN_TIMEOUT_MS` | 10000 | Wait for running requests when the worker closes |
 | `--pretty` | `CHARIFY_PRETTY` | `false` | Indent the JSON; ignored in the worker and in batches |
@@ -212,7 +256,7 @@ An empty variable counts as not set; an invalid one is an error.
 Zero disables the limits of side, bytes, pixels, frames, and time. Without `--max-pixels`, a small file can open a huge
 image and use all the memory. A 40-megapixel photo takes about 400 MB, and `--concurrency` multiplies that.
 
-### Convert
+### Convert Images
 
 ```bash
 charify convert ./photo.png
@@ -222,7 +266,21 @@ cat ./photo.png | charify convert -
 ```
 
 ```json
-{"ok":true,"data":{"cols":3,"rows":1,"algo":"atkinson","background":"dark","frames":[{"ms":0,"text":"⣏⣭⣹"}]}}
+{
+  "ok": true,
+  "data": {
+    "cols": 3,
+    "rows": 1,
+    "algo": "atkinson",
+    "background": "dark",
+    "frames": [
+      {
+        "ms": 0,
+        "text": "⣏⣭⣹"
+      }
+    ]
+  }
+}
 ```
 
 | Flag | Default | Description |
@@ -246,10 +304,22 @@ charify convert --cols 60 --width 800 --out ./drawing.webp ./animation.gif
 ```
 
 ```json
-{"ok":true,"data":{"path":"./drawing.webp","format":"webp","bytes":933412,"cols":60,"rows":50,"frames":6,"width":800,"height":1333}}
+{
+  "ok": true,
+  "data": {
+    "path": "./drawing.webp",
+    "format": "webp",
+    "bytes": 933412,
+    "cols": 60,
+    "rows": 50,
+    "frames": 6,
+    "width": 800,
+    "height": 1333
+  }
+}
 ```
 
-#### Saved drawings
+### Saved Drawings
 
 A `.json` file made with `--out` holds the characters, colors, and times of every frame. `show`, `convert`, and the
 worker take it in the place of an image, recognize it by its content, and draw nothing again.
@@ -272,7 +342,7 @@ charify show --frame 1 ./response.json
 - The file may come from someone else: sizes and colors are checked, and characters that could control a terminal are
   refused.
 
-#### PNG, GIF, and WebP
+### PNG, GIF, and WebP
 
 The image has the size you ask for, whatever the size of the input. The number of characters is still `--cols` and
 `--rows`.
@@ -300,7 +370,7 @@ charify convert --format png --cols 20 ./photo.png
   background it is usually smaller than GIF; over a transparent one it is usually larger, because of those edges.
 - With `--format`, the file comes in `data.image.base64`, for programs that do not want a file on disk.
 
-#### Batch
+### Convert in Batch
 
 With more than one target, or a directory, `convert` writes JSON Lines: one line per file, in input order. Directories
 are scanned in alphabetical order for the supported extensions.
@@ -317,7 +387,7 @@ charify convert --recursive ./images ./photo.png
 A failed file gets an `error` line and the batch continues; the exit code is 1 if any file failed. `-` cannot be mixed
 with other targets, and `--out` takes a single image.
 
-### Show
+### Draw in the Terminal
 
 ```bash
 charify show ./photo.png
@@ -340,7 +410,7 @@ or Esc. Redirected, it writes plain text. `--colors` forces the colors in both c
 
 Its errors are JSON on stdout, like in the other commands. Its warnings go to stderr.
 
-### Preview
+### Preview Methods
 
 ```bash
 charify preview BL02
@@ -370,7 +440,7 @@ for both, 82 columns by default, and one below the other when it does not.
   and 250 lines in a window of 166 columns.
 - For another image, use `charify show --algo <name>`.
 
-### Worker
+### Persistent Worker Mode
 
 ```bash
 echo '{"id":"1","op":"convert","file_path":"./photo.png","options":{"cols":30}}' | charify worker
@@ -381,8 +451,7 @@ echo '{"id":"1","op":"convert","file_path":"./photo.png","options":{"cols":30}}'
 One JSON request per line in, one JSON response per line out. Supported operations are `convert`, `methods`, `version`,
 and `ping`. Requests run at the same time and may finish out of order, so send a unique `id` with each one.
 
-Each thread takes one line at a time, so at most `--concurrency` requests are
-in memory. A line longer than `--max-bytes * 4/3 + 4096` bytes gets `ERR_INVALID_INPUT` and the worker keeps reading.
+Each thread takes one line at a time, so at most `--concurrency` requests are in memory. A line longer than `--max-bytes * 4/3 + 4096` bytes gets `ERR_INVALID_INPUT` and the worker keeps reading.
 
 #### Operations
 
@@ -464,7 +533,7 @@ charify font export .
 charify convert --algo octants --embed-font --out ./octants.html ./photo.png
 ```
 
-#### When the symbols are missing or wrong
+#### When the Symbols Are Missing or Wrong
 
 If a font has no braille, the terminal takes it from another one, and some of them also draw the unlit dots, as small
 circles that hide the drawing. `charify show --test` shows it. The font that matters is the one of the terminal that you
@@ -483,33 +552,66 @@ In a container, or in the console of a hosting panel, the letters are drawn by t
 so a font inside the container changes nothing. `convert`, `worker`, and the images do not depend on any font. Such a
 console may receive line by line, and then a playing animation piles up: use `charify show --frame 1`.
 
-### Other commands
+### List Methods
 
 ```bash
 charify methods
 charify methods xdog
-charify config
-charify doctor
-charify version
-source <(charify completions bash)
 ```
 
-- `methods` lists `name`, `id`, `about`, `braille`, `mosaic`, `needs_font` (uses symbols that many fonts lack), and
-  `supports`. With a name or ID, it adds `options`, the drawing options that change this method, and `params`, each one
-  with its default and what it accepts. It also takes a preparation step, such as `bilateral`.
-- `supports` has `animation`, `text`, `ansi`, `cells`, `terminal` (`charify show` in a window), `color_none` (drawing
-  without color), and `color_dots` (`--color dots`). Asking a method for something out of its list gives
-  `ERR_UNSUPPORTED_FEATURE`. Every method supports `animation`; mosaic methods have no `text` nor `color_none`; only
-  braille methods have `color_dots`; and `deepaa` has no `ansi` nor `terminal`.
-- `config` prints the options in use; see [Configuration](#configuration).
-- `doctor` reports `version`, `os`, `arch`, `is_terminal`, `cols`, `rows`, `colors`, `colorterm`, `term`,
-  `no_color`, `fonts` (see [Fonts](#fonts)), and `networks`: if they are built in, the folder used when they are not, and which ones are `missing`, with how to
-  `install` them. What is not known is `null`.
-- `version` reports `version`, `commit`, `built_at`, `rust_version`, `os`, and `arch`. A local build has `dev` as its
-  version, and `unknown` in `commit` and `built_at`.
-- `completions` prints a script for bash, zsh, or fish. Flags are read from `charify <command> -h` while you type.
+`methods` lists `name`, `id`, `about`, `braille`, `mosaic`, `needs_font` (uses symbols that many fonts lack), and
+`supports`. With a name or ID, it adds `options`, the drawing options that change this method, and `params`, each one
+with its default and what it accepts. It also takes a preparation step, such as `bilateral`.
 
-## Drawing options
+`supports` has `animation`, `text`, `ansi`, `cells`, `terminal` (`charify show` in a window), `color_none` (drawing
+without color), and `color_dots` (`--color dots`). Asking a method for something out of its list gives
+`ERR_UNSUPPORTED_FEATURE`. Every method supports `animation`; mosaic methods have no `text` nor `color_none`; only
+braille methods have `color_dots`; and `deepaa` has no `ansi` nor `terminal`.
+
+### Environment Check (`doctor`)
+
+```bash
+charify doctor
+```
+
+`doctor` reports what the program found where it runs. What is not known is `null`.
+
+| Field | Meaning |
+| :--- | :--- |
+| `version`, `os`, `arch` | The program |
+| `is_terminal`, `cols`, `rows` | If the output is a terminal, and its size |
+| `colors` | Colors that `show` uses there |
+| `colorterm`, `term`, `no_color` | The environment variables behind that choice |
+| `fonts` | See [Fonts](#fonts) |
+| `networks` | If they are `built_in`, the `dir` used when they are not, the ones `missing`, and how to `install` them |
+
+### Version
+
+```bash
+charify version
+```
+
+It reports `version`, `commit`, `built_at`, `rust_version`, `os`, and `arch`. A local build has `dev` as its
+version, and `unknown` in `commit` and `built_at`.
+
+### Error Output
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "ERR_INVALID_INPUT",
+    "message": "ERR_INVALID_INPUT: image file is empty"
+  }
+}
+```
+
+The `message` always starts with the error code. In the command line, an error makes the process exit with 1. In the
+worker, the request receives the same object with its `id`, and the worker keeps running. See [Error Codes](#error-codes).
+
+---
+
+## Drawing Options
 
 They work in `convert`, `show`, `worker`, and `config`. The name in JSON is the same, with `_` instead of `-`. `charify
 methods <name>` tells which ones a method uses. A yes-or-no option is on when it is alone; `--light=false` turns it off.
@@ -528,7 +630,7 @@ charify convert --rows 12 ./photo.png
 charify convert --cols 40 --rows 10 --stretch ./photo.png
 ```
 
-### Method and color
+### Method and Color
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -564,7 +666,7 @@ charify convert --simplify bilateral --set bilateral.radius=8 --sharp 1.5 ./phot
 charify convert --algo ramp --set 'ramp.letters= .oO@' ./photo.png
 ```
 
-### Neural networks
+### Neural Networks
 
 Three small networks run inside the program, on the processor, without sending the image anywhere.
 
@@ -599,7 +701,9 @@ charify convert --algo teed --no-timeout --out ./outline.webp ./animation.gif
 Each method and preparation step has its own numbers, such as the strength of the lines in `xdog`. `charify
 methods <name>` lists them, with the default, what each one accepts, and what it does.
 
-## Reading the results
+---
+
+## Reading the Results
 
 Check in this order:
 
@@ -624,7 +728,9 @@ Check in this order:
 This table is a starting point taken from what each method was made for; it was not measured. The same text looks
 inverted to people who use the other theme in a chat; outline methods suffer less.
 
-## Output reference
+---
+
+## Output Reference
 
 | Field | Type | Meaning |
 | :--- | :--- | :--- |
@@ -649,16 +755,9 @@ inverted to people who use the other theme in a chat; outline methods suffer les
 Only the formats that were asked for are present. HTML has lines of another height, so its drawing has a different
 number of rows from `data.rows` when another format is asked for together.
 
-## Error codes
+---
 
-Every failure is a JSON object with `ok: false` and an `error` object that has a `code` and a `message`. The message always
-starts with the code.
-
-```json
-{"ok":false,"error":{"code":"ERR_INVALID_INPUT","message":"ERR_INVALID_INPUT: image file is empty"}}
-```
-
-The command exits with 1. In the worker, the request gets the same object with its `id`, and the worker keeps running.
+## Error Codes
 
 ### Errors
 
@@ -692,6 +791,8 @@ A warning does not stop the conversion. It comes in `warnings`, next to `data`; 
 | `WARN_METHOD_SKIPPED` | `charify preview --all` left out a method that this terminal cannot show, or whose network is missing | The message tells where to see it |
 | `WARN_NEEDS_ANIMATION` | `charify preview` of a method made for animations | See it with `charify show --algo <name>` and a GIF |
 
+---
+
 ## Library
 
 ```rust
@@ -713,19 +814,22 @@ a time limit, and `charify::read_drawing` reads a saved drawing.
 It is not on crates.io; add it with `cargo add --git https://github.com/Irithell/charify`. `default-features = false`
 leaves the networks out.
 
+---
+
+## Documentation
+
+| Document | Scope |
+| :--- | :--- |
+| [![Changelog](https://img.shields.io/badge/Changelog-1e1e2e?style=flat-square&logo=readthedocs&logoColor=94e2d5)](CHANGELOG.md) | What changed in each version |
+| [![Third-Party Licenses](https://img.shields.io/badge/Third--Party_Licenses-1e1e2e?style=flat-square&logo=readthedocs&logoColor=f9e2af)](THIRD_PARTY_LICENSES.txt) | Fonts, networks, and libraries inside the program |
+
 ## Contributing
 
-Open an issue with the image, the command, and the output of `charify doctor`. Before a pull request, run:
-
-```bash
-cargo fmt --check
-cargo clippy --all-targets
-cargo test --release
-```
-
-What changed in each version is in the [changelog](CHANGELOG.md).
+1. Run `cargo fmt` and `cargo clippy --all-targets`.
+2. Run the tests: `cargo test --release`.
+3. Open an issue or pull request describing the change. For a drawing that came out wrong, include the image, the command,
+   and the output of `charify doctor`.
 
 ## License
 
-[MIT](LICENSE). The fonts, networks, and libraries inside the program keep their own licenses, in
-[THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
+[MIT](LICENSE)
