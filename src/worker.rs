@@ -10,6 +10,8 @@ use charify::*;
 use clap::Args;
 use serde::Deserialize;
 use serde_json::{Map, Value, json as value};
+#[cfg(unix)]
+use std::time::{Duration, Instant};
 use std::{
     collections::HashMap,
     io::{BufRead, BufReader, Read, Stdin, stdin},
@@ -19,7 +21,6 @@ use std::{
         atomic::{AtomicBool, Ordering::SeqCst},
     },
     thread,
-    time::{Duration, Instant},
 };
 
 /// Room for the rest of a request besides the image, the same as in sonik.
