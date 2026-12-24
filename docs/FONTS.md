@@ -19,6 +19,7 @@
 [![Missing Symbols](https://img.shields.io/badge/Missing_Symbols-1e1e2e?style=for-the-badge&labelColor=b4befe&color=181825)](#missing-symbols)
 [![Circles in the Place of Empty Dots](https://img.shields.io/badge/Circles_in_the_Place_of_Empty_Dots-1e1e2e?style=for-the-badge&labelColor=cba6f7&color=181825)](#circles-in-the-place-of-empty-dots)
 [![Preferring the Font](https://img.shields.io/badge/Preferring_the_Font-1e1e2e?style=for-the-badge&labelColor=a6e3a1&color=181825)](#preferring-the-font)
+[![Android and Termux](https://img.shields.io/badge/Android_and_Termux-1e1e2e?style=for-the-badge&labelColor=94e2d5&color=181825)](#android-and-termux)
 [![Containers and Web Consoles](https://img.shields.io/badge/Containers_and_Web_Consoles-1e1e2e?style=for-the-badge&labelColor=f9e2af&color=181825)](#containers-and-web-consoles)
 [![HTML](https://img.shields.io/badge/HTML-1e1e2e?style=for-the-badge&labelColor=fab387&color=181825)](#html)
 
@@ -49,7 +50,7 @@ If some samples appear as boxes or `?`, no font has them.
    | :--- | :--- |
    | Linux and macOS | Run `charify font install` |
    | Windows | Run `charify font export .` and open the file |
-   | Android | Termux uses a single font for everything. If symbols are missing, use a method that needs none of them, such as `atkinson` |
+   | Android | See [Android and Termux](#android-and-termux) |
 
 2. Close every window of the terminal and open it again.
 3. Run `charify show --test`. If nothing changed, look for a list of fallback fonts in the settings of the terminal and add
@@ -85,6 +86,30 @@ charify font export .
 3. Close every window of the terminal and open it again.
 
 `charify` never puts the rule in place by itself.
+
+## Android and Termux
+
+Termux reads a single font, `~/.termux/font.ttf`, so `charify font install` has no effect there. Most methods work without another
+font. For the ones that use newer symbols, such as `octants`:
+
+1. Keep a copy of the font that you have, if there is one:
+
+   ```text
+   cp ~/.termux/font.ttf ~/font-backup.ttf
+   ```
+
+2. Replace it with the font of `charify`:
+
+   ```text
+   mkdir -p ~/.termux
+   charify font export ~
+   mv ~/charify-symbols.ttf ~/.termux/font.ttf
+   termux-reload-settings
+   ```
+
+Every symbol appears, but the letters come from the Android fonts and look a little different, and the icons of a Nerd Font
+disappear. To go back, copy `~/font-backup.ttf` over `~/.termux/font.ttf`, or delete that file if you had none, and run
+`termux-reload-settings`.
 
 ## Containers and Web Consoles
 

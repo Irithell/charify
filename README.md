@@ -82,7 +82,7 @@ Then check that it works:
 charify version
 ```
 
-If the terminal does not find `charify`, run the `export PATH=...` line that the installer printed. On Windows, open a new terminal.
+> **Command not found?** If the terminal does not find `charify`, run the `export PATH=...` line that the installer printed. On Windows, open a new terminal.
 
 ### 2. Draw an Image
 
@@ -144,10 +144,11 @@ The drawing is in `data.frames[0].text`.
 
 | System | Processor |
 | :--- | :--- |
-| Linux, any distribution, and containers | x86_64 and ARM64 |
-| macOS | Apple Silicon and Intel |
-| Windows | x86_64 |
-| Android, in Termux | ARM64 |
+| ![Linux](https://img.shields.io/badge/Linux-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624) | x86_64 and ARM64, in any distribution |
+| ![Container](https://img.shields.io/badge/Container-2496ED?style=flat-square&logo=docker&logoColor=white) | x86_64 and ARM64, without root |
+| ![macOS](https://img.shields.io/badge/macOS-000000?style=flat-square&logo=apple&logoColor=white) | Apple Silicon and Intel |
+| ![Windows](https://img.shields.io/badge/Windows-0078D6?style=flat-square&logo=dotnet&logoColor=white) | x86_64 |
+| ![Android Termux](https://img.shields.io/badge/Android_Termux-3DDC84?style=flat-square&logo=android&logoColor=181825) | ARM64 |
 
 `charify` has no dependencies.
 
@@ -202,9 +203,9 @@ Neural networks, to add to a lite version later:
 
 | System | Folder |
 | :--- | :--- |
-| Linux and macOS | `/usr/local/bin`, or `~/.local/bin` if you cannot write to the first one |
-| Android | `$PREFIX/bin` |
-| Windows | `%LOCALAPPDATA%\Programs\charify`, which is added to your `PATH` |
+| ![Linux](https://img.shields.io/badge/Linux-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624) ![macOS](https://img.shields.io/badge/macOS-000000?style=flat-square&logo=apple&logoColor=white) | `/usr/local/bin`, or `~/.local/bin` if you cannot write to the first one |
+| ![Android Termux](https://img.shields.io/badge/Android_Termux-3DDC84?style=flat-square&logo=android&logoColor=181825) | `$PREFIX/bin` |
+| ![Windows](https://img.shields.io/badge/Windows-0078D6?style=flat-square&logo=dotnet&logoColor=white) | `%LOCALAPPDATA%\Programs\charify`, which is added to your `PATH` |
 
 To choose another folder, set `CHARIFY_INSTALL_DIR` before installing:
 
@@ -235,11 +236,11 @@ Windows.
 
    | System | Full | Lite |
    | :--- | :--- | :--- |
-   | Linux x86_64 | `charify-linux-amd64` | `charify-lite-linux-amd64` |
-   | Linux ARM64 and Android | `charify-linux-arm64` | `charify-lite-linux-arm64` |
-   | macOS Apple Silicon | `charify-darwin-arm64` | `charify-lite-darwin-arm64` |
-   | macOS Intel | `charify-darwin-amd64` | `charify-lite-darwin-amd64` |
-   | Windows | `charify-windows-amd64.exe` | `charify-lite-windows-amd64.exe` |
+   | ![Linux x86_64](https://img.shields.io/badge/Linux-x86__64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624) | `charify-linux-amd64` | `charify-lite-linux-amd64` |
+   | ![Linux ARM64](https://img.shields.io/badge/Linux-ARM64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624) ![Android Termux](https://img.shields.io/badge/Android_Termux-3DDC84?style=flat-square&logo=android&logoColor=181825) | `charify-linux-arm64` | `charify-lite-linux-arm64` |
+   | ![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple_Silicon-000000?style=flat-square&logo=apple&logoColor=white) | `charify-darwin-arm64` | `charify-lite-darwin-arm64` |
+   | ![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=flat-square&logo=apple&logoColor=white) | `charify-darwin-amd64` | `charify-lite-darwin-amd64` |
+   | ![Windows](https://img.shields.io/badge/Windows-0078D6?style=flat-square&logo=dotnet&logoColor=white) | `charify-windows-amd64.exe` | `charify-lite-windows-amd64.exe` |
 
 2. Rename it to `charify`, or `charify.exe` on Windows.
 3. Except on Windows, make it executable with `chmod +x charify`.
@@ -382,8 +383,8 @@ For `.png`, `.gif`, and `.webp`:
 | `--background <color>` | `auto` | Color behind the drawing: `transparent`, a color such as `#101820`, or `auto`, which is black, or white with `--light` |
 | `--ink <color>` | `auto` | Color of the characters when `--color none` is used: a color such as `#ff8800`, or `auto`, which is white, or black with `--light` |
 
-`--cols` is the number of characters, and `--width` is the size of the image. With both `--width` and `--height`, the drawing is
-centered; add `--stretch` to fill the whole image.
+> **`--cols` or `--width`?** `--cols` is the number of characters, and `--width` is the size of the image. With both
+> `--width` and `--height`, the drawing is centered; add `--stretch` to fill the whole image.
 
 ```bash
 # sticker with a transparent background
@@ -426,7 +427,7 @@ charify show ./drawing.json
 charify convert --out ./copy.webp ./drawing.json
 ```
 
-What can still change in a saved drawing is in [JSON Output](docs/OUTPUT.md#saved-drawings).
+> **Changing it later:** what can still change in a saved drawing is in [JSON Output](docs/OUTPUT.md#saved-drawings).
 
 ### `preview`
 
@@ -455,7 +456,7 @@ charify preview atkinson xdog quadrants
 charify preview --all --cols 20
 ```
 
-To see a method on your own image, use `charify show --algo <method>`.
+> **Your own image:** `preview` always uses the sample. Use `charify show --algo <method>` to see a method on an image of yours.
 
 ### `methods`
 
@@ -512,12 +513,14 @@ newer ones. If they appear as boxes or `?`, install the font that comes with the
 | `charify font install` | Copies the font to your fonts folder, on Linux and macOS. It needs no administrator |
 | `charify font remove` | Removes it |
 | `charify font path` | Tells where it goes, and if it is installed |
-| `charify font export <folder>` | Writes the font to a folder. On Windows, open the file to install it |
+| `charify font export <folder>` | Writes the font to a folder that already exists. On Windows, open the file to install it |
 
 Close the terminal, open it again, and check with `charify show --test`. If the symbols are still wrong, see
 [Fonts](docs/FONTS.md).
 
-PNG, GIF, and WebP files never need a font.
+> **Images never need a font:** PNG, GIF, and WebP files look the same everywhere.
+
+> **Android / Termux:** `charify font install` has no effect there. See [Fonts](docs/FONTS.md#android-and-termux).
 
 ### `doctor`
 
