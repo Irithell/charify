@@ -25,8 +25,6 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, name: linux-amd64 }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, name: linux-arm64 }
-          # built on Intel, which cannot run it: machines with Apple Silicon are rarely free
-          - { os: macos-15-intel, target: aarch64-apple-darwin, name: darwin-arm64, build_only: true }
           - { os: macos-15-intel, target: x86_64-apple-darwin, name: darwin-amd64 }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-amd64, exe: .exe }
     runs-on: ${{ matrix.os }}
@@ -67,10 +65,9 @@ jobs:
         run: shellcheck install.sh
 
       - name: Run tests
-        if: ${{ !matrix.build_only }}
         run: cargo test --locked --release --target ${{ matrix.target }}
 
-      - name: Build both programs
+      - name: Build and try both programs
         run: |
           mkdir dist
           out="target/${{ matrix.target }}/release/charify${{ matrix.exe }}"
@@ -78,18 +75,6 @@ jobs:
           cp "$out" "dist/charify-lite-${{ matrix.name }}${{ matrix.exe }}"
           cargo build --locked --release --target ${{ matrix.target }}
           cp "$out" "dist/charify-${{ matrix.name }}${{ matrix.exe }}"
-
-      - name: Check the programs for Apple Silicon
-        if: matrix.build_only
-        run: |
-          for program in dist/*; do
-            test "$(lipo -archs "$program")" = arm64
-            codesign --verify "$program"
-          done
-
-      - name: Try both programs
-        if: ${{ !matrix.build_only }}
-        run: |
           for program in dist/*; do
             "$program" version
             "$program" convert --format cells assets/preview.webp > /dev/null
@@ -110,7 +95,7 @@ jobs:
           mv ../checksums.sha256 .
 
       - name: Try install.sh
-        if: runner.os != 'Windows' && !matrix.build_only
+        if: runner.os != 'Windows'
         run: |
           mkdir "$RUNNER_TEMP/fake"
           printf '#!/bin/sh\ncp "%s/${2##*/}" "$4"\n' "$RUNNER_TEMP/release" > "$RUNNER_TEMP/fake/curl"
@@ -143,6 +128,21 @@ jobs:
           $failed = $false
           try { & $install } catch { $failed = "$_" -match 'Checksum mismatch' }
           if (-not $failed) { throw 'a changed file was installed' }
+
+      # built on Intel, which cannot run them: GitHub gives this project one macOS machine at a time
+      - name: Build for Apple Silicon
+        if: runner.os == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin
+          out=target/aarch64-apple-darwin/release/charify
+          cargo build --locked --release --no-default-features --target aarch64-apple-darwin
+          cp "$out" dist/charify-lite-darwin-arm64
+          cargo build --locked --release --target aarch64-apple-darwin
+          cp "$out" dist/charify-darwin-arm64
+          for program in dist/*-darwin-arm64; do
+            test "$(lipo -archs "$program")" = arm64
+            codesign --verify "$program"
+          done
 
       - name: Keep the programs
         uses: actions/upload-artifact@v4
