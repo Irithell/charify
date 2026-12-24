@@ -22,18 +22,18 @@
 
 <table align="center">
   <tr>
-    <th>Image</th>
+    <th><code>atkinson</code>, without color</th>
     <th><code>atkinson</code></th>
     <th><code>half-pixels</code></th>
   </tr>
   <tr>
-    <td><img src="assets/preview.webp" alt="The original image" width="260"></td>
-    <td><img src="assets/examples/atkinson.webp" alt="The same image drawn with colored braille dots" width="260"></td>
-    <td><img src="assets/examples/half-pixels.webp" alt="The same image drawn with two colors in each character" width="260"></td>
+    <td><img src="assets/examples/atkinson-no-color.webp" alt="A drawing made of white braille dots" width="260"></td>
+    <td><img src="assets/examples/atkinson.webp" alt="The same drawing with colored dots" width="260"></td>
+    <td><img src="assets/examples/half-pixels.webp" alt="The same drawing with two colors in each character" width="260"></td>
   </tr>
 </table>
 
-<p align="center">Both have 60 columns. See every method in your terminal with <code>charify preview --all</code>.</p>
+<p align="center">All have 60 columns. See every method in your terminal with <code>charify preview --all</code>.</p>
 
 ---
 
