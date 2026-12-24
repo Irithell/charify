@@ -20,7 +20,6 @@ detect_os() {
   uname_s="$(uname -s | tr '[:upper:]' '[:lower:]')"
   case "$uname_s" in
     linux*) echo "linux" ;;
-    darwin*) echo "darwin" ;;
     *)
       echo "Unsupported OS: $uname_s" >&2
       exit 1
@@ -105,10 +104,6 @@ install_program() {
   local asset_name="$1" os arch install_dir
   os="$(detect_os)"
   arch="$(detect_arch)"
-  if [ "${os}-${arch}" = "darwin-arm64" ]; then
-    echo "There is no release for macOS on Apple Silicon" >&2
-    exit 1
-  fi
   asset_name="${asset_name}-${os}-${arch}"
   install_dir="$(resolve_install_dir)"
   download "$asset_name"

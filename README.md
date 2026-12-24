@@ -10,7 +10,6 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Linux-amd64%20%7C%20arm64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624" alt="Linux" />
-  <img src="https://img.shields.io/badge/macOS-Intel-1e1e2e?style=flat-square&logo=apple&logoColor=white" alt="macOS" />
   <img src="https://img.shields.io/badge/Containers-No_sudo_%7C_Zero_Ports-1e1e2e?style=flat-square&logo=docker&logoColor=2496ED" alt="No sudo containers" />
 </p>
 
@@ -86,7 +85,7 @@ Typical uses:
 
 ## Quick Start
 
-Linux, and macOS on Intel:
+Linux:
 
 ```bash
 curl -fsSL https://github.com/Irithell/charify/releases/latest/download/install.sh | bash
@@ -102,7 +101,7 @@ charify convert ./photo.png
 
 ### Installer Script
 
-The installer detects your system and architecture, verifies the SHA-256 checksum, and installs `charify` into
+The installer detects your architecture, verifies the SHA-256 checksum, and installs `charify` into
 `$PREFIX/bin`, `/usr/local/bin`, or `~/.local/bin`, the first one that you can write to. `CHARIFY_INSTALL_DIR` chooses
 another folder. Run it again to update.
 
@@ -123,9 +122,8 @@ The Linux programs need nothing from the system, so the same file works in Debia
 | :--- | :--- | :--- |
 | ![Linux amd64](https://img.shields.io/badge/Linux-amd64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624) | `charify-linux-amd64` | `charify-lite-linux-amd64` |
 | ![Linux arm64](https://img.shields.io/badge/Linux-arm64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624) | `charify-linux-arm64` | `charify-lite-linux-arm64` |
-| ![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=flat-square&logo=apple&logoColor=white) | `charify-darwin-amd64` | `charify-lite-darwin-amd64` |
 
-> **Windows and macOS on Apple Silicon:** there are no release files for them.
+> **Windows and macOS:** there are no release files for them.
 
 Without the installer, download a file from the
 [releases](https://github.com/Irithell/charify/releases), name it `charify`, run `chmod +x` on it, and put it in a folder
