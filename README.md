@@ -48,7 +48,6 @@
 [![Drawing Options](https://img.shields.io/badge/Drawing_Options-1e1e2e?style=for-the-badge&labelColor=fab387&color=181825)](#drawing-options)
 [![Reading the Results](https://img.shields.io/badge/Reading_the_Results-1e1e2e?style=for-the-badge&labelColor=eba0ac&color=181825)](#reading-the-results)
 [![Output Reference](https://img.shields.io/badge/Output_Reference-1e1e2e?style=for-the-badge&labelColor=f38ba8&color=181825)](#output-reference)
-[![Error Codes](https://img.shields.io/badge/Error_Codes-1e1e2e?style=for-the-badge&labelColor=f5c2e7&color=181825)](#error-codes)
 [![Library](https://img.shields.io/badge/Library-1e1e2e?style=for-the-badge&labelColor=89dceb&color=181825)](#library)
 [![Documentation](https://img.shields.io/badge/Documentation-1e1e2e?style=for-the-badge&labelColor=74c7ec&color=181825)](#documentation)
 [![Contributing](https://img.shields.io/badge/Contributing-1e1e2e?style=for-the-badge&labelColor=94e2d5&color=181825)](#contributing)
@@ -463,58 +462,8 @@ echo '{"id":"1","op":"convert","file_path":"./photo.png","options":{"cols":30}}'
 One JSON request per line in, one JSON response per line out. Supported operations are `convert`, `methods`, `version`,
 and `ping`. Requests run at the same time and may finish out of order, so send a unique `id` with each one.
 
-Each thread takes one line at a time, so at most `--concurrency` requests are in memory. A line longer than `--max-bytes * 4/3 + 4096` bytes gets `ERR_INVALID_INPUT` and the worker keeps reading.
-
-#### Operations
-
-| `op` | Required fields | Optional fields |
-| :--- | :--- | :--- |
-| `convert` | `file_path` or `image_base64` | `id`, `formats`, `frames`, `options` |
-| `methods` | — | `id` |
-| `version` | — | `id` |
-| `ping` | — | `id` |
-
-- `id` may be any JSON value and is copied unchanged. Responses may come out of order.
-- `formats` is a list of `text`, `ansi`, `cells`, `html`, and one of `png`, `gif`, and `webp`. The default is
-  `["text"]`.
-- `frames` is `first` or `all`. Without it, all the frames come when every format is `gif`, `webp`, or `html`.
-- `options` has the names of the [JSON configuration](#configuration), including `params`, plus `colors`,
-  `copy`, `fragment`, `embed_font`, and `alt`. An unknown name is an error.
-- `file_path` and `image_base64` also take a [saved drawing](#saved-drawings).
-- `image_base64` is standard Base64, with or without padding.
-- A malformed line or an unknown `op` gets `ERR_INVALID_REQUEST`.
-
-#### Shutdown
-
-- **End of the input:** finishes every request already read, without a time limit, and exits 0.
-- **First `SIGINT` or `SIGTERM`:** stops reading and lets running requests finish for up to `--shutdown-timeout-ms`.
-  Requests that were read but not finished get `ERR_SHUTTING_DOWN`. Exits 1 if any request got it, or 0 otherwise.
-- **Second signal:** refuses what is left and exits 1 at once.
-
-Lines that are still in the pipe when the signal arrives were not read and get no response. On Windows, signals are not
-handled: Ctrl+C ends the process.
-
-#### Examples
-
-```json
-{"id":"1","op":"convert","file_path":"./photo.png","options":{"cols":3}}
-{"id":"1","ok":true,"data":{"cols":3,"rows":1,"algo":"atkinson","background":"dark","frames":[{"ms":0,"text":"⣏⣭⣹"}]}}
-```
-
-```json
-{"id":"4","op":"convert","file_path":"./photo.png","options":{"rows":2,"algo":"xdog","params":{"xdog":{"strength":80}}}}
-{"id":"4","ok":false,"error":{"code":"ERR_INVALID_CONFIG","message":"ERR_INVALID_CONFIG: params.xdog.strength must be from 0 to 50; got 80"}}
-```
-
-```json
-{"id":"2","op":"convert","file_path":"./lost.png"}
-{"id":"2","ok":false,"error":{"code":"ERR_INVALID_INPUT","message":"ERR_INVALID_INPUT: could not read ./lost.png: No such file or directory (os error 2)"}}
-```
-
-```json
-{"id":"3","op":"ping"}
-{"id":"3","ok":true,"data":{"pong":true}}
-```
+See [Architecture and Protocol](docs/ARCHITECTURE.md#worker-protocol-charify-worker) for every operation, its fields, the shutdown,
+and more examples.
 
 ### Fonts
 
@@ -619,7 +568,8 @@ version, and `unknown` in `commit` and `built_at`.
 ```
 
 The `message` always starts with the error code. In the command line, an error makes the process exit with 1. In the
-worker, the request receives the same object with its `id`, and the worker keeps running. See [Error Codes](#error-codes).
+worker, the request receives the same object with its `id`, and the worker keeps running. See
+[Error Codes](docs/ERROR_CODES.md) for every error and warning, its cause, and what to check.
 
 ---
 
@@ -711,7 +661,8 @@ charify convert --algo teed --no-timeout --out ./outline.webp ./animation.gif
 ### Parameters
 
 Each method and preparation step has its own numbers, such as the strength of the lines in `xdog`. `charify
-methods <name>` lists them, with the default, what each one accepts, and what it does.
+methods <name>` lists them, with the default, what each one accepts, and what it does. See
+[Parameters](docs/PARAMETERS.md) for all of them.
 
 ---
 
@@ -769,42 +720,6 @@ number of rows from `data.rows` when another format is asked for together.
 
 ---
 
-## Error Codes
-
-### Errors
-
-| Code | Cause | What to check |
-| :--- | :--- | :--- |
-| `ERR_INVALID_CONFIG` | A flag, variable, parameter, or JSON option has an invalid value or unknown name; the configuration file is missing or is not valid JSON; `--out` has an unknown extension; `--frame` is past the end | The value named in the message and the [configuration table](#configuration) |
-| `ERR_INCOMPATIBLE` | Two valid options do not work together, such as `--frame` and `--frames all`; a letter is not in the fonts of the program | The message says which one to change |
-| `ERR_UNSUPPORTED_FEATURE` | The method cannot do what was asked: `animation`, `text`, `ansi`, `cells`, `terminal`, `color_none` (drawing without color), or `color_dots` | `supports` in `charify methods`, which lists what each method does |
-| `ERR_NETWORK_MISSING` | A build without the neural networks was asked for `--crop subject`, `teed`, or `deepaa`, and the file is missing, damaged, or from another version | The path in the message and `networks` in `charify doctor` |
-| `ERR_INVALID_REQUEST` | Unknown command, flag, or `op`; malformed JSON; unknown request field | The command name, or that each line is valid JSON |
-| `ERR_INVALID_INPUT` | The image is missing, empty, unreadable, or larger than `--max-bytes`; invalid Base64; a directory without images; a [saved drawing](#saved-drawings) without cells, or changed by hand in a wrong way | The path and the size of the file, or what the message says about the drawing |
-| `ERR_UNSUPPORTED_FORMAT` | The content is not PNG, JPEG, WebP, BMP, or GIF. The extension does not matter | Convert the file first |
-| `ERR_DECODE_FAILED` | The file is incomplete or damaged | Open it in another program |
-| `ERR_TOO_LARGE` | The image has more than `--max-pixels`, the drawing would pass `--max-side`, or the output image would pass `--max-pixels` | The limit in the message; fewer `--cols` for a very tall image |
-| `ERR_OUTPUT_FAILED` | The file could not be written or already exists, the terminal failed, or `charify font install` does not know the fonts folder of the system | Permissions, free space, or `--overwrite` |
-| `ERR_PROCESS_TIMEOUT` | The image took longer than `--timeout-ms` | Fewer columns, a lighter method, a higher limit, or `--no-timeout` |
-| `ERR_SHUTTING_DOWN` | The worker got a signal before the request finished | Send it again to a running worker |
-
-### Warnings
-
-A warning does not stop the conversion. It comes in `warnings`, next to `data`; `show` and `preview` write it to stderr.
-
-| Code | When | What to do |
-| :--- | :--- | :--- |
-| `WARN_UNUSED_OPTION` | A flag, `--set`, or worker option changes nothing with this method and the other options, with a saved drawing, or when nothing plays | See what it uses with `charify methods <name>` |
-| `WARN_FRAMES_CUT` | The animation has more than `--max-frames` | Raise the limit to see the rest |
-| `WARN_FLAT_IMAGE` | The image has almost no contrast | The drawing may be empty; raise `--contrast` |
-| `WARN_FONT_NEEDED` | The method uses symbols that many fonts lack (`needs_font` in `charify methods`) | Check yours with `charify show --test`, and add them with [`charify font install`](#fonts) |
-| `WARN_PROPORTIONAL_FONT` | Text of `deepaa`, whose letters have different widths | Show it in Saitamaar, MS PGothic, or another font with the same widths, or use HTML or an image |
-| `WARN_FONT_RULE` | `charify font remove` found a fontconfig rule with the name of its own, written by someone else, and left it there | Delete it yourself if it is not needed |
-| `WARN_METHOD_SKIPPED` | `charify preview --all` left out a method that this terminal cannot show, or whose network is missing | The message tells where to see it |
-| `WARN_NEEDS_ANIMATION` | `charify preview` of a method made for animations | See it with `charify show --algo <name>` and a GIF |
-
----
-
 ## Library
 
 ```rust
@@ -832,6 +747,9 @@ leaves the networks out.
 
 | Document | Scope |
 | :--- | :--- |
+| [![Architecture and Protocol](https://img.shields.io/badge/Architecture_and_Protocol-1e1e2e?style=flat-square&logo=readthedocs&logoColor=89b4fa)](docs/ARCHITECTURE.md) | Module layout, conversion pipeline, animations, networks, worker protocol |
+| [![Error Codes](https://img.shields.io/badge/Error_Codes-1e1e2e?style=flat-square&logo=readthedocs&logoColor=f38ba8)](docs/ERROR_CODES.md) | Every error and warning, its cause, and what to check |
+| [![Parameters](https://img.shields.io/badge/Parameters-1e1e2e?style=flat-square&logo=readthedocs&logoColor=a6e3a1)](docs/PARAMETERS.md) | Every number of the methods and of the preparation, with its default and range |
 | [![Changelog](https://img.shields.io/badge/Changelog-1e1e2e?style=flat-square&logo=readthedocs&logoColor=94e2d5)](CHANGELOG.md) | What changed in each version |
 | [![Third-Party Licenses](https://img.shields.io/badge/Third--Party_Licenses-1e1e2e?style=flat-square&logo=readthedocs&logoColor=f9e2af)](THIRD_PARTY_LICENSES.txt) | Fonts, networks, and libraries inside the program |
 

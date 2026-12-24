@@ -75,7 +75,7 @@ struct Font {
     fine: Vec<Glyph>,
 }
 
-/// Written by `tests/reference.sh glyphs`: the three tables in a row, as 32-bit floats.
+/// The three tables in a row, as 32-bit floats.
 static FONT: LazyLock<Font> = LazyLock::new(|| {
     let mut values = include_bytes!("glyphs.bin")
         .as_chunks::<4>()
