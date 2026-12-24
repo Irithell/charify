@@ -25,7 +25,7 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, name: linux-amd64 }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, name: linux-arm64 }
-          - { os: macos-latest, target: aarch64-apple-darwin, name: darwin-arm64 }
+          - { os: macos-15, target: aarch64-apple-darwin, name: darwin-arm64 }
           - { os: macos-15-intel, target: x86_64-apple-darwin, name: darwin-amd64 }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-amd64, exe: .exe }
     runs-on: ${{ matrix.os }}
@@ -84,22 +84,6 @@ jobs:
           done
           "dist/charify-${{ matrix.name }}${{ matrix.exe }}" convert --crop subject --algo teed assets/preview.webp > /dev/null
           "dist/charify-${{ matrix.name }}${{ matrix.exe }}" convert --algo deepaa assets/preview.webp > /dev/null
-
-      # TEMPORARY: compares the drawings of the systems
-      - name: Keep the drawings
-        run: |
-          mkdir drawings
-          program="dist/charify-${{ matrix.name }}${{ matrix.exe }}"
-          for method in $("$program" methods | grep -oE '"name":"[^"]+"' | cut -d'"' -f4); do
-            "$program" convert --format cells --algo "$method" assets/preview.webp > "drawings/$method.json"
-          done
-          "$program" convert --format cells --crop subject assets/preview.webp > drawings/crop-subject.json
-          "$program" convert --cols 60 --out drawings/picture.png assets/preview.webp
-          ls drawings | wc -l
-      - uses: actions/upload-artifact@v4
-        with:
-          name: drawings-${{ matrix.name }}
-          path: drawings/
 
       - name: Prepare the files of the installers
         run: |
