@@ -10,6 +10,9 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Linux-amd64%20%7C%20arm64-1e1e2e?style=flat-square&logo=linux&logoColor=FCC624" alt="Linux" />
+  <img src="https://img.shields.io/badge/macOS-arm64%20%7C%20amd64-1e1e2e?style=flat-square&logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/Windows-amd64-1e1e2e?style=flat-square&logo=dotnet&logoColor=0078D6" alt="Windows" />
+  <img src="https://img.shields.io/badge/Android-Termux_arm64-1e1e2e?style=flat-square&logo=android&logoColor=3DDC84" alt="Android Termux" />
   <img src="https://img.shields.io/badge/Containers-No_sudo_%7C_Zero_Ports-1e1e2e?style=flat-square&logo=docker&logoColor=2496ED" alt="No sudo containers" />
 </p>
 
@@ -61,10 +64,16 @@ GIF, or WebP, or get them as JSON in your own program.
 
 ### 1. Install
 
-On Linux, run:
+On Linux, macOS, or Android with [Termux](https://termux.dev/), run:
 
 ```bash
 curl -fsSL https://github.com/Irithell/charify/releases/latest/download/install.sh | bash
+```
+
+On Windows, run in PowerShell:
+
+```powershell
+irm https://github.com/Irithell/charify/releases/latest/download/install.ps1 | iex
 ```
 
 Then check that it works:
@@ -73,7 +82,7 @@ Then check that it works:
 charify version
 ```
 
-If the terminal answers `command not found`, run the `export PATH=...` line that the installer printed.
+If the terminal does not find `charify`, run the `export PATH=...` line that the installer printed. On Windows, open a new terminal.
 
 ### 2. Draw an Image
 
@@ -133,12 +142,14 @@ The drawing is in `data.frames[0].text`.
 
 ### Supported Systems
 
-| System | Processor | Support |
-| :--- | :--- | :--- |
-| Linux, any distribution, and containers | x86_64 (`amd64`) and ARM64 (`arm64`) | Installer and [manual download](#manual-download) |
-| Windows and macOS | — | No release yet; [build it](#build-from-source) |
+| System | Processor |
+| :--- | :--- |
+| Linux, any distribution, and containers | x86_64 and ARM64 |
+| macOS | Apple Silicon and Intel |
+| Windows | x86_64 |
+| Android, in Termux | ARM64 |
 
-The Linux program has no dependencies.
+`charify` has no dependencies.
 
 ### Full or Lite
 
@@ -147,28 +158,55 @@ The Linux program has no dependencies.
 | Full | 15 MB | Everything |
 | Lite | 7 MB | Everything but the three [neural networks](#neural-networks): `--crop subject`, `teed`, and `deepaa` |
 
-Install the full version:
+#### Linux, macOS, and Android
+
+Full version:
 
 ```bash
 curl -fsSL https://github.com/Irithell/charify/releases/latest/download/install.sh | bash
 ```
 
-Or the lite version:
+Lite version:
 
 ```bash
 curl -fsSL https://github.com/Irithell/charify/releases/latest/download/install.sh | bash -s -- --lite
 ```
 
-To add the neural networks to a lite version later:
+Neural networks, to add to a lite version later:
 
 ```bash
 curl -fsSL https://github.com/Irithell/charify/releases/latest/download/install.sh | bash -s -- --networks
 ```
 
+#### Windows
+
+Full version:
+
+```powershell
+irm https://github.com/Irithell/charify/releases/latest/download/install.ps1 | iex
+```
+
+Lite version:
+
+```powershell
+& ([scriptblock]::Create((irm https://github.com/Irithell/charify/releases/latest/download/install.ps1))) -Lite
+```
+
+Neural networks, to add to a lite version later:
+
+```powershell
+& ([scriptblock]::Create((irm https://github.com/Irithell/charify/releases/latest/download/install.ps1))) -Networks
+```
+
 ### Where It Is Installed
 
-The installer uses the first of these folders that you can write to: `$PREFIX/bin`, `/usr/local/bin`, or `~/.local/bin`. To
-choose another one, set `CHARIFY_INSTALL_DIR`:
+| System | Folder |
+| :--- | :--- |
+| Linux and macOS | `/usr/local/bin`, or `~/.local/bin` if you cannot write to the first one |
+| Android | `$PREFIX/bin` |
+| Windows | `%LOCALAPPDATA%\Programs\charify`, which is added to your `PATH` |
+
+To choose another folder, set `CHARIFY_INSTALL_DIR` before installing:
 
 ```bash
 curl -fsSL https://github.com/Irithell/charify/releases/latest/download/install.sh | CHARIFY_INSTALL_DIR="$HOME/bin" bash
@@ -180,23 +218,31 @@ Run the same install command again.
 
 ### Uninstall
 
+On Linux, macOS, and Android:
+
 ```bash
 rm "$(command -v charify)"
 ```
 
-If you installed the neural networks separately, delete `~/.local/share/charify` too.
+On Windows, delete the folder `%LOCALAPPDATA%\Programs\charify`.
+
+If you installed the neural networks separately, delete their folder too: `~/.local/share/charify`, or `%LOCALAPPDATA%\charify` on
+Windows.
 
 ### Manual Download
 
-1. Download the file for your processor from the [latest release](https://github.com/Irithell/charify/releases/latest):
+1. Download the file for your system from the [latest release](https://github.com/Irithell/charify/releases/latest):
 
-   | Processor | Full | Lite |
+   | System | Full | Lite |
    | :--- | :--- | :--- |
-   | x86_64 | `charify-linux-amd64` | `charify-lite-linux-amd64` |
-   | ARM64 | `charify-linux-arm64` | `charify-lite-linux-arm64` |
+   | Linux x86_64 | `charify-linux-amd64` | `charify-lite-linux-amd64` |
+   | Linux ARM64 and Android | `charify-linux-arm64` | `charify-lite-linux-arm64` |
+   | macOS Apple Silicon | `charify-darwin-arm64` | `charify-lite-darwin-arm64` |
+   | macOS Intel | `charify-darwin-amd64` | `charify-lite-darwin-amd64` |
+   | Windows | `charify-windows-amd64.exe` | `charify-lite-windows-amd64.exe` |
 
-2. Rename it to `charify`.
-3. Make it executable with `chmod +x charify`.
+2. Rename it to `charify`, or `charify.exe` on Windows.
+3. Except on Windows, make it executable with `chmod +x charify`.
 4. Move it to a folder of your `PATH`.
 
 To confirm that a file was built by this repository, use the [GitHub CLI](https://cli.github.com/). The release also has
@@ -208,7 +254,7 @@ gh attestation verify charify-linux-amd64 -R Irithell/charify
 
 ### Build from Source
 
-You need Rust 1.88 or newer. The program is written to `target/release/charify`.
+You need Rust 1.88 or newer. The program is written to `target/release`.
 
 ```bash
 cargo build --release
@@ -463,10 +509,10 @@ newer ones. If they appear as boxes or `?`, install the font that comes with the
 
 | Command | What it does |
 | :--- | :--- |
-| `charify font install` | Copies the font to your fonts folder. It needs no administrator |
+| `charify font install` | Copies the font to your fonts folder, on Linux and macOS. It needs no administrator |
 | `charify font remove` | Removes it |
 | `charify font path` | Tells where it goes, and if it is installed |
-| `charify font export <folder>` | Writes the font to a folder, for you to install by hand |
+| `charify font export <folder>` | Writes the font to a folder. On Windows, open the file to install it |
 
 Close the terminal, open it again, and check with `charify show --test`. If the symbols are still wrong, see
 [Fonts](docs/FONTS.md).
@@ -662,7 +708,7 @@ They stop an image from using too much time or memory. 0 removes a limit, except
 | `CHARIFY_MAX_SIDE` | `--max-side` |
 | `CHARIFY_MAX_CONCURRENCY` | `--concurrency` |
 | `CHARIFY_SHUTDOWN_TIMEOUT_MS` | `--shutdown-timeout-ms` |
-| `CHARIFY_NETWORKS_DIR` | Folder of the neural networks in a lite version. Default: `~/.local/share/charify/networks` |
+| `CHARIFY_NETWORKS_DIR` | Folder of the neural networks in a lite version. Default: `~/.local/share/charify/networks`, or `%LOCALAPPDATA%\charify\networks` on Windows |
 
 ---
 

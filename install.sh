@@ -20,6 +20,7 @@ detect_os() {
   uname_s="$(uname -s | tr '[:upper:]' '[:lower:]')"
   case "$uname_s" in
     linux*) echo "linux" ;;
+    darwin*) echo "darwin" ;;
     *)
       echo "Unsupported OS: $uname_s" >&2
       exit 1

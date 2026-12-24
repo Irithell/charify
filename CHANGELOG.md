@@ -3,6 +3,19 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-24
+
+### Added
+
+- Programs for macOS, on Apple Silicon and Intel, and for Windows x86_64, with and without the neural networks.
+- `install.sh` installs on macOS and on Android, in Termux.
+- `install.ps1`, the installer for Windows: `irm https://github.com/Irithell/charify/releases/latest/download/install.ps1 | iex`.
+- Documents about the JSON output, the fonts, the architecture, the error codes, and the parameters.
+
+### Changed
+
+- The README was rewritten: a guide in five steps, one section for each command, and a table of common problems.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

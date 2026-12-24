@@ -14,6 +14,8 @@ permissions:
 env:
   # the version the project was tested with: a newer one brings new lints, and may change the programs
   RUSTUP_TOOLCHAIN: 1.92.0
+  # without it, the Windows program needs a package of Microsoft
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
 
 jobs:
   build:
@@ -23,6 +25,9 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, name: linux-amd64 }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, name: linux-arm64 }
+          - { os: macos-latest, target: aarch64-apple-darwin, name: darwin-arm64 }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, name: darwin-amd64 }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-amd64, exe: .exe }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -41,6 +46,7 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy --target ${{ matrix.target }}
 
       - name: Set up musl
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
       - name: Set release metadata
@@ -65,19 +71,80 @@ jobs:
       - name: Build and try both programs
         run: |
           mkdir dist
-          out="target/${{ matrix.target }}/release/charify"
+          out="target/${{ matrix.target }}/release/charify${{ matrix.exe }}"
           cargo build --locked --release --no-default-features --target ${{ matrix.target }}
-          cp "$out" "dist/charify-lite-${{ matrix.name }}"
+          cp "$out" "dist/charify-lite-${{ matrix.name }}${{ matrix.exe }}"
           cargo build --locked --release --target ${{ matrix.target }}
-          cp "$out" "dist/charify-${{ matrix.name }}"
+          cp "$out" "dist/charify-${{ matrix.name }}${{ matrix.exe }}"
           for program in dist/*; do
             "$program" version
             "$program" convert --format cells assets/preview.webp > /dev/null
             "$program" preview --all --cols 20 > /dev/null
             "$program" convert --cols 40 --out "$RUNNER_TEMP/$(basename "$program").webp" assets/preview.webp
           done
-          "dist/charify-${{ matrix.name }}" convert --crop subject --algo teed assets/preview.webp > /dev/null
-          "dist/charify-${{ matrix.name }}" convert --algo deepaa assets/preview.webp > /dev/null
+          "dist/charify-${{ matrix.name }}${{ matrix.exe }}" convert --crop subject --algo teed assets/preview.webp > /dev/null
+          "dist/charify-${{ matrix.name }}${{ matrix.exe }}" convert --algo deepaa assets/preview.webp > /dev/null
+
+      # TEMPORARY: compares the drawings of the systems
+      - name: Keep the drawings
+        run: |
+          mkdir drawings
+          program="dist/charify-${{ matrix.name }}${{ matrix.exe }}"
+          for method in $("$program" methods | grep -oE '"name":"[^"]+"' | cut -d'"' -f4); do
+            "$program" convert --format cells --algo "$method" assets/preview.webp > "drawings/$method.json"
+          done
+          "$program" convert --format cells --crop subject assets/preview.webp > drawings/crop-subject.json
+          "$program" convert --cols 60 --out drawings/picture.png assets/preview.webp
+          ls drawings | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drawings-${{ matrix.name }}
+          path: drawings/
+
+      - name: Prepare the files of the installers
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          cp dist/* "$RUNNER_TEMP/release/"
+          tar -czf "$RUNNER_TEMP/networks.tar.gz" -C assets/networks u2netp.net teed.net deepaa.net
+          cd "$RUNNER_TEMP/release"
+          mv ../networks.tar.gz charify-networks.tar.gz
+          if command -v sha256sum >/dev/null; then sha256sum charify*; else shasum -a 256 charify*; fi | tr -d '*' > ../checksums.sha256
+          mv ../checksums.sha256 .
+
+      - name: Try install.sh
+        if: runner.os != 'Windows'
+        run: |
+          mkdir "$RUNNER_TEMP/fake"
+          printf '#!/bin/sh\ncp "%s/${2##*/}" "$4"\n' "$RUNNER_TEMP/release" > "$RUNNER_TEMP/fake/curl"
+          chmod +x "$RUNNER_TEMP/fake/curl"
+          export HOME="$RUNNER_TEMP/home" CHARIFY_INSTALL_DIR="$RUNNER_TEMP/bin"
+          for option in "" --lite --networks; do PATH="$RUNNER_TEMP/fake:$PATH" bash install.sh $option; done
+          "$CHARIFY_INSTALL_DIR/charify" doctor | grep '"built_in":false'
+          "$CHARIFY_INSTALL_DIR/charify" convert --algo teed assets/preview.webp > /dev/null
+
+      - name: Try install.ps1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Invoke-WebRequest($Uri, $OutFile, [switch]$UseBasicParsing) {
+            Copy-Item "$env:RUNNER_TEMP\release\$(Split-Path $Uri -Leaf)" $OutFile
+          }
+          $program = "$env:LOCALAPPDATA\Programs\charify\charify.exe"
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          if (-not ((& $program doctor) -match '"built_in":true')) { throw 'full version' }
+          $install = [scriptblock]::Create((Get-Content -Raw install.ps1))
+          & $install -Lite
+          & $install -Networks
+          if (-not ((& $program doctor) -match '"built_in":false')) { throw 'lite version' }
+          & $program convert --algo teed assets/preview.webp | Out-Null
+          if ($LASTEXITCODE) { throw 'networks' }
+          $path = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
+          if (@($path -eq (Split-Path $program)).Count -ne 1) { throw "PATH: $path" }
+          Add-Content "$env:RUNNER_TEMP\release\charify-windows-amd64.exe" 'changed'
+          $failed = $false
+          try { & $install } catch { $failed = "$_" -match 'Checksum mismatch' }
+          if (-not $failed) { throw 'a changed file was installed' }
 
       - name: Keep the programs
         uses: actions/upload-artifact@v4

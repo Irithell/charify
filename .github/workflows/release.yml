@@ -30,10 +30,10 @@ jobs:
 
       - name: Add the other files
         run: |
-          cp install.sh THIRD_PARTY_LICENSES.txt dist/
+          cp install.sh install.ps1 THIRD_PARTY_LICENSES.txt dist/
           tar -czf dist/charify-networks.tar.gz -C assets/networks \
             u2netp.net teed.net deepaa.net U-2-Net-LICENSE.txt TEED-LICENSE.txt DeepAA-LICENSE.txt
-          (cd dist && sha256sum charify-* install.sh THIRD_PARTY_LICENSES.txt > checksums.sha256)
+          (cd dist && sha256sum charify-* install.sh install.ps1 THIRD_PARTY_LICENSES.txt > checksums.sha256)
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4

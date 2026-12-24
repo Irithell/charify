@@ -49,6 +49,7 @@ If some samples appear as boxes or `?`, no font has them.
    | :--- | :--- |
    | Linux and macOS | Run `charify font install` |
    | Windows | Run `charify font export .` and open the file |
+   | Android | Termux uses a single font for everything. If symbols are missing, use a method that needs none of them, such as `atkinson` |
 
 2. Close every window of the terminal and open it again.
 3. Run `charify show --test`. If nothing changed, look for a list of fallback fonts in the settings of the terminal and add

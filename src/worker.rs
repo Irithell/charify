@@ -135,7 +135,10 @@ impl Shared {
         );
         self.finish(ticket, Answer::new(Err(e)));
     }
+}
 
+#[cfg(unix)]
+impl Shared {
     /// Answers what was already read, waits for what is running, and leaves with the exit code.
     fn close(&self) -> ! {
         // a lock that is taken means a thread waiting for a line, and then nothing is left in the buffer
