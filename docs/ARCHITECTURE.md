@@ -3,8 +3,10 @@
 <p align="center">
   <a href="../README.md"><img src="https://img.shields.io/badge/README-1e1e2e?style=flat-square&logo=github&logoColor=cdd6f4" alt="README" /></a>
   <a href="ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-89b4fa?style=flat-square&logo=readthedocs&logoColor=181825" alt="Architecture" /></a>
+  <a href="OUTPUT.md"><img src="https://img.shields.io/badge/JSON_Output-1e1e2e?style=flat-square&logo=readthedocs&logoColor=fab387" alt="JSON Output" /></a>
   <a href="ERROR_CODES.md"><img src="https://img.shields.io/badge/Error_Codes-1e1e2e?style=flat-square&logo=readthedocs&logoColor=f38ba8" alt="Error Codes" /></a>
   <a href="PARAMETERS.md"><img src="https://img.shields.io/badge/Parameters-1e1e2e?style=flat-square&logo=readthedocs&logoColor=a6e3a1" alt="Parameters" /></a>
+  <a href="FONTS.md"><img src="https://img.shields.io/badge/Fonts-1e1e2e?style=flat-square&logo=readthedocs&logoColor=cba6f7" alt="Fonts" /></a>
 </p>
 
 ---
@@ -13,6 +15,7 @@
 
 <div align="center">
 
+[![Terms](https://img.shields.io/badge/Terms-1e1e2e?style=for-the-badge&labelColor=cdd6f4&color=181825)](#terms)
 [![Module Layout](https://img.shields.io/badge/Module_Layout-1e1e2e?style=for-the-badge&labelColor=89b4fa&color=181825)](#module-layout)
 [![Conversion Pipeline](https://img.shields.io/badge/Conversion_Pipeline-1e1e2e?style=for-the-badge&labelColor=b4befe&color=181825)](#conversion-pipeline)
 [![Animations](https://img.shields.io/badge/Animations-1e1e2e?style=for-the-badge&labelColor=cba6f7&color=181825)](#animations)
@@ -25,7 +28,17 @@
 
 ---
 
-Terms such as cell, grid, method, and mosaic are defined in [Concepts](../README.md#concepts).
+## Terms
+
+| Term | Meaning |
+| :--- | :--- |
+| Cell | One character of the drawing. A braille cell has 2×4 dots. |
+| Grid | The cells of one frame, with their colors. Every output is written from it. |
+| Method | The rule that chooses the characters, such as `atkinson`. Each one also has an ID, such as `DI09`, that is accepted in its place. |
+| Parameter | A number or text inside a method, such as `xdog.strength`. All of them have a default. |
+| Mosaic | A method that keeps the image in the colors of the cells. It has no text version. |
+| Frame | One image of an animation. A still image has a single frame. |
+| Background | What the drawing will appear on. Dark by default; the wrong choice gives a negative. |
 
 ## Module Layout
 
@@ -186,3 +199,14 @@ handled: Ctrl+C ends the process.
 
 Flags, variables, and defaults are in [Configuration](../README.md#configuration). The time limit is checked between
 frames and inside the networks; any other slow step is not interrupted. An output image must also fit in `--max-pixels`, frame by frame.
+
+### Memory of the Linux Programs
+
+The Linux programs of the release keep memory for the next image. To make a worker return it, at the cost of speed, set these
+variables before starting it. A lower `--concurrency` also saves memory.
+
+| Variable | Value |
+| :--- | :--- |
+| `MIMALLOC_ARENA_EAGER_COMMIT` | `0` |
+| `MIMALLOC_PURGE_DELAY` | `0` |
+| `MIMALLOC_ALLOW_THP` | `0` |

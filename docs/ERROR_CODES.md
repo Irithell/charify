@@ -3,8 +3,10 @@
 <p align="center">
   <a href="../README.md"><img src="https://img.shields.io/badge/README-1e1e2e?style=flat-square&logo=github&logoColor=cdd6f4" alt="README" /></a>
   <a href="ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-1e1e2e?style=flat-square&logo=readthedocs&logoColor=89b4fa" alt="Architecture" /></a>
+  <a href="OUTPUT.md"><img src="https://img.shields.io/badge/JSON_Output-1e1e2e?style=flat-square&logo=readthedocs&logoColor=fab387" alt="JSON Output" /></a>
   <a href="ERROR_CODES.md"><img src="https://img.shields.io/badge/Error_Codes-f38ba8?style=flat-square&logo=readthedocs&logoColor=181825" alt="Error Codes" /></a>
   <a href="PARAMETERS.md"><img src="https://img.shields.io/badge/Parameters-1e1e2e?style=flat-square&logo=readthedocs&logoColor=a6e3a1" alt="Parameters" /></a>
+  <a href="FONTS.md"><img src="https://img.shields.io/badge/Fonts-1e1e2e?style=flat-square&logo=readthedocs&logoColor=cba6f7" alt="Fonts" /></a>
 </p>
 
 ---
@@ -62,7 +64,7 @@ A warning does not stop the conversion. It comes in `warnings`, next to `data`; 
 | `WARN_UNUSED_OPTION` | A flag, `--set`, or worker option changes nothing with this method and the other options, with a saved drawing, or when nothing plays | See what it uses with `charify methods <name>` |
 | `WARN_FRAMES_CUT` | The animation has more than `--max-frames` | Raise the limit to see the rest |
 | `WARN_FLAT_IMAGE` | The image has almost no contrast | The drawing may be empty; raise `--contrast` |
-| `WARN_FONT_NEEDED` | The method uses symbols that many fonts lack (`needs_font` in `charify methods`) | Check yours with `charify show --test`, and add them with [`charify font install`](../README.md#fonts) |
+| `WARN_FONT_NEEDED` | The method uses symbols that many fonts lack (`needs_font` in `charify methods`) | Check yours with `charify show --test`, and add them with [`charify font install`](FONTS.md) |
 | `WARN_PROPORTIONAL_FONT` | Text of `deepaa`, whose letters have different widths | Show it in Saitamaar, MS PGothic, or another font with the same widths, or use HTML or an image |
 | `WARN_FONT_RULE` | `charify font remove` found a fontconfig rule with the name of its own, written by someone else, and left it there | Delete it yourself if it is not needed |
 | `WARN_METHOD_SKIPPED` | `charify preview --all` left out a method that this terminal cannot show, or whose network is missing | The message tells where to see it |
