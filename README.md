@@ -20,6 +20,21 @@
 
 `charify` draws images and animations with characters, as a command, a stdio worker, or a Rust library. The drawings stay readable in about 30 columns.
 
+<table align="center">
+  <tr>
+    <th>Image</th>
+    <th><code>atkinson</code></th>
+    <th><code>half-pixels</code></th>
+  </tr>
+  <tr>
+    <td><img src="assets/preview.webp" alt="The original image" width="260"></td>
+    <td><img src="assets/examples/atkinson.webp" alt="The same image drawn with colored braille dots" width="260"></td>
+    <td><img src="assets/examples/half-pixels.webp" alt="The same image drawn with two colors in each character" width="260"></td>
+  </tr>
+</table>
+
+<p align="center">Both have 60 columns. See every method in your terminal with <code>charify preview --all</code>.</p>
+
 ---
 
 ## Table of Contents
